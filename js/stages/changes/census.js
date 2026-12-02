@@ -187,7 +187,9 @@ G.scenes.census = {
     const y0 = 130;
     if (phase === 'result') {
       const act = G.resultDraw(y0, 'A jar holds a fixed number of cells, so each share leans on the rest. State a change against a reference, and name it.', true, rsel, 'START AGAIN', 'KEEP THE LEDGER');
-      if (act === 'keep') keep(); else if (act === 'retry') restart();
+      /* an answer changes the scene, or starts the room again and clears the result: nothing of it is drawn after that */
+      if (act === 'keep') { keep(); return; }
+      if (act === 'retry') { restart(); return; }
       G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }

@@ -167,7 +167,9 @@ G.scenes.timetable = {
     const y0 = 130;
     if (phase === 'result') {
       const act = G.resultDraw(y0, 'With too little smoothing, single cells drown the order. With too much, a wave that few cells carry is gone.', true, rsel, 'START AGAIN', 'KEEP THE TIMETABLE');
-      if (act === 'keep') keep(); else if (act === 'retry') restart();
+      /* an answer changes the scene, or starts the room again and clears the result: nothing of it is drawn after that */
+      if (act === 'keep') { keep(); return; }
+      if (act === 'retry') { restart(); return; }
       G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }

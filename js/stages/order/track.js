@@ -169,7 +169,9 @@ G.scenes.track = {
     const y0 = 130;
     if (phase === 'result') {
       const act2 = G.resultDraw(y0, 'An order can be worked out between any two islands. A line runs only where the cells of one lead on to the cells of the next.', true, rsel, 'START AGAIN', 'KEEP THE LINE');
-      if (act2 === 'keep') keep(); else if (act2 === 'retry') restart();
+      /* an answer changes the scene, or starts the room again and clears the result: nothing of it is drawn after that */
+      if (act2 === 'keep') { keep(); return; }
+      if (act2 === 'retry') { restart(); return; }
       G.stars(250, y0 + 7, res.stars); T(stops + (stops === 1 ? ' GAP' : ' GAPS'), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }

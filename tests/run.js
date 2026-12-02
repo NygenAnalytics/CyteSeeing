@@ -71,6 +71,9 @@ const FULL = QUICK.concat(
     T('stage5:cortex', 'stage5-cortex.js', { project: 'cortex', args: ['clean'], want: [ALL5] }),
     T('stage5-slips:response', 'stage5.js', { project: 'response', args: ['slips'], want: [ONE5], limit: 420 }),
     T('stage5-slips:cortex', 'stage5-cortex.js', { project: 'cortex', args: ['slips'], want: [ONE5], limit: 420 }),
+    /* START AGAIN pressed with the mouse on a result: the first station of each fifth stage, which share the shape of ten */
+    T('stage5-again:response', 'stage5.js', { project: 'response', args: ['again'], want: [/START AGAIN by mouse: scales (?!result)\w+ \| slips 0 \| done false/] }),
+    T('stage5-again:cortex', 'stage5-cortex.js', { project: 'cortex', args: ['again'], want: [/START AGAIN by mouse: turntable (?!result)\w+ \| slips 0 \| done false/] }),
     T('touch5:response', 'touch5.js', { project: 'response', want: [/pixel rooms \[3,3,3,3,3\]/], limit: 520 }),
     T('touch5:cortex', 'touch5-cortex.js', { project: 'cortex', want: [/pixel rooms \[3,3,3,3,3\]/], limit: 520 })],
   /* the end of each project, the Long Gallery, from a save with every stage done (done.js): by keyboard without a slip and with

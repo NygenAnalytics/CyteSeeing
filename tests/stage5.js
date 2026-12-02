@@ -25,6 +25,12 @@ const open = require('./lib.js');
     await key(holds ? 'ArrowLeft' : 'ArrowRight'); await key('Space'); await wait(500); await shot('s_stamp' + c); await ready('scales', 'scales claim ' + (c + 1)); await wait(400);
   }
   await ready('scales', 'scales verdict'); await shot('s_done'); console.log('scales', await ph('scales'), 'slips', await sc('scales', 'slips'));
+  if (mode === 'again') {
+    /* START AGAIN pressed with the mouse: the room starts again, and nothing is drawn of a result that has just been cleared */
+    const r = await p.locator('#screen').boundingBox(); await p.mouse.click(r.x + 62 * r.width / 320, r.y + 166 * r.height / 180); await wait(500);
+    console.log('START AGAIN by mouse: scales', await ph('scales'), '| slips', await sc('scales', 'slips'), '| done', await p.evaluate(() => __game.state.rooms.scales.done));
+    await h.done(outDir + '/said.txt'); return;
+  }
   await key('Space'); await wait(1600); await settle(); await shot('d_hall1'); await amara(1);
 
   // 5-2: move tiles in and out of the formula, then FIT

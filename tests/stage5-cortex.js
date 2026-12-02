@@ -26,6 +26,12 @@ const open = require('./lib.js');
   await send(stem, 'stem');
   if (!clean) { await send(back); await setRoot('backwards'); await send(mid); await setRoot('middle'); await send(stem); }
   await setRoot('root'); await ready('turntable', 'turntable verdict'); await shot('t_done'); console.log('turntable', await ph('turntable'), 'slips', await sc('turntable', 'slips'), 'sent', await sc('turntable', 'sent'));
+  if (mode === 'again') {
+    /* START AGAIN pressed with the mouse: the room starts again, and nothing is drawn of a result that has just been cleared */
+    const r = await p.locator('#screen').boundingBox(); await p.mouse.click(r.x + 62 * r.width / 320, r.y + 166 * r.height / 180); await wait(500);
+    console.log('START AGAIN by mouse: turntable', await ph('turntable'), '| slips', await sc('turntable', 'slips'), '| done', await p.evaluate(() => __game.state.rooms.turntable.done));
+    await h.done(outDir + '/said.txt'); return;
+  }
   await key('Space'); await wait(1600); await settle(); await shot('d_hall1'); await jun(1);
 
   // 5-2: lay track between two islands and send the test wagon
