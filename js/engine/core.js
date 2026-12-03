@@ -615,12 +615,16 @@ G.Beats.prototype.draw = function (o) {
 };
 
 let toast = null;
+const toasts = [];
 G.toast = function (text, secs) { toast = { text, t: 0, secs: secs || 3 }; };
+/* one more thing to say, once whatever is being said has gone (a hall that opens with two things to tell) */
+G.toast.after = function (text, secs) { toasts.push({ text, t: 0, secs: secs || 3 }); };
+/* the line that is up, for tests */
+G.toast.now = () => (toast ? toast.text : null);
 function drawToast(dt) {
-  if (!toast) return;
-  toast.t += dt;
+  if (toast) { toast.t += dt; if (toast.t > toast.secs) toast = null; }
+  if (!toast) { if (!toasts.length) return; toast = toasts.shift(); }
   const a = Math.min(1, toast.t * 6, (toast.secs - toast.t) * 4);
-  if (toast.t > toast.secs) { toast = null; return; }
   const w = Math.ceil(G.tw(toast.text, 'sm')) + 14, x = Math.round((VW - w) / 2), y = Math.round(-14 + 15 * G.ease(a));
   G.panel(x, y, w, 13, { border: C.amber, fill: C.ink });
   T(toast.text, VW / 2, y + 2, C.amber, { a: 'center' });
@@ -678,6 +682,8 @@ G.go = function (name, args) {
    one more frame of it would be drawn on nothing, and a change of scene already under way would have kept it there. */
 G.restart = function () {
   G.resetSave();
+  /* and nothing is left to say about the game that has gone */
+  toast = null; toasts.length = 0;
   next = { name: 'title', args: {} }; swap(); fade = 1; fadeDir = -1;
 };
 function swap() {

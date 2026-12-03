@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyteSeeing: teaching guide</title>
+<meta name="description" content="How to use CyteSeeing in a class: what each stage teaches, how long it takes, a link to every stage, and three lesson plans.">
+<link rel="canonical" href="https://docs.nygen.io/CyteSeeing/teach.html">
+<link rel="icon" href="https://docs.nygen.io/assets/brand/logo/nygen-symbol.ico" sizes="any">
+<link rel="icon" href="https://docs.nygen.io/assets/brand/logo/nygen-symbol.svg" type="image/svg+xml">
+<style>
+:root { --bg: #0a0f1e; --panel: #101831; --line: #2a3966; --ink: #c5d0e6; --soft: #93a4c8; --head: #ffffff; --cyan: #4fd6e8; --amber: #f6ba4c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+main { max-width: 860px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { margin: 0; color: var(--cyan); font-size: 26px; letter-spacing: 0.14em; text-transform: uppercase; }
+h1 span { color: var(--amber); }
+.sub { margin: 4px 0 20px; color: var(--soft); }
+h2 { margin: 26px 0 8px; color: var(--head); font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+p, ul { margin: 8px 0; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+a { color: var(--cyan); }
+b { color: var(--head); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--soft); font-weight: 400; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+td.t, td.l { white-space: nowrap; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.plan { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+.plan h3 { margin: 0 0 6px; color: var(--amber); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.plan p { margin: 6px 0; font-size: 14px; }
+code { color: var(--amber); font: inherit; overflow-wrap: anywhere; }
+.foot { margin-top: 28px; color: var(--soft); font-size: 13px; }
+.wide { overflow-x: auto; }
+@media print {
+  :root { --bg: #fff; --panel: #fff; --line: #bbb; --ink: #111; --soft: #444; --head: #000; --cyan: #0a5c6b; --amber: #7a4b00; }
+  body { font-size: 9.5pt; line-height: 1.35; }
+  main { max-width: none; padding: 0; }
+  h2 { margin-top: 12pt; }
+  .plans { grid-template-columns: repeat(3, 1fr); gap: 6pt; }
+  .plan, tr { break-inside: avoid; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Cyte<span>Seeing</span></h1>
+<p class="sub">Teaching guide. A game for learning single-cell analysis, played in a browser.</p>
+
+<p>Students take a project, walk a research institute from one stage of the analysis to the next, and play each step as a small puzzle with their own data. The mentor of each stage says what went right or wrong and why. There is nothing to install, no account, and nothing to read first.</p>
+
+<h2>The stages, and a link to each</h2>
+<p>A link opens the game at one stage of one project. A student who has not played the stages before it starts all the same: Tomo, the student of the institute, runs the earlier steps with default settings. There are no stars for those.</p>
+<div class="wide">
+<table>
+<thead><tr><th>Stage</th><th>Students learn</th><th>Time</th><th>Open it</th></tr></thead>
+<tbody>
+<tr><td><b>1 Core facility</b><br>From a tube of cells to a clean count matrix</td><td>Why doublets rise with the load. Calling cells from empty droplets. QC thresholds read off the data. Ambient RNA. Finding doublets.</td><td class="t">about 20 min</td><td class="l"><a href="index.html?project=blood&amp;stage=core">Blood</a> · <a href="index.html?project=brain&amp;stage=core">Brain</a></td></tr>
+<tr><td><b>2 The Cloud</b><br>From a count matrix to a map</td><td>Normalising. Choosing genes. What a principal component is. Neighbours. What a UMAP can and cannot be trusted for.</td><td class="t">about 15 min</td><td class="l"><a href="index.html?project=blood&amp;stage=cloud">Blood</a> · <a href="index.html?project=brain&amp;stage=cloud">Brain</a></td></tr>
+<tr><td><b>3 The Bureau</b><br>From a map to cell types</td><td>Resolution is a choice. What makes a marker gene. Naming as far as the evidence goes. Checking an automatic annotator.</td><td class="t">about 15 min</td><td class="l"><a href="index.html?project=blood&amp;stage=bureau">Blood</a> · <a href="index.html?project=brain&amp;stage=bureau">Brain</a></td></tr>
+<tr><td><b>4 The Laundry</b><br>More than one sample</td><td>Telling a batch effect from biology. How much correction is too much. Checking mapped labels. Designing out confounding.</td><td class="t">about 10 min</td><td class="l"><a href="index.html?project=blood&amp;stage=laundry">Blood</a> · <a href="index.html?project=brain&amp;stage=laundry">Brain</a></td></tr>
+<tr><td><b>5 The Weigh House</b><br>What changes between patients</td><td>Pseudobulk: test donors, not cells. Designs and pairing. Many tests and false discoveries. Compositional change.</td><td class="t">20 to 30 min</td><td class="l"><a href="index.html?project=blood&amp;stage=weigh-house">Blood only</a></td></tr>
+<tr><td><b>5 The Marshalling Yard</b><br>In what order cells arise</td><td>Pseudotime and its root. When a trajectory exists. Genes along the order. What real time points add.</td><td class="t">20 to 30 min</td><td class="l"><a href="index.html?project=brain&amp;stage=yard">Brain only</a></td></tr>
+<tr><td><b>The Long Gallery</b><br>The project is reviewed</td><td>Which step of an analysis answers which objection, and what the data does not show.</td><td class="t">about 5 min</td><td class="l"><a href="index.html?project=blood&amp;stage=gallery">Blood</a> · <a href="index.html?project=brain&amp;stage=gallery">Brain</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>The two projects share stages 1 to 4, each on its own cells: immune cells in blood, or the developing brain. A whole project is about an hour and a half. Times are the middle of what players on the live site have taken. Few have played stage 5 so far, so those times are rough.</p>
+
+<h2>Three ways to run it</h2>
+<div class="plans">
+<div class="plan"><h3>Twenty minutes</h3>
+<p>Everyone opens the stage 1 link and plays the first three rooms: loading the chip, calling the cells, filtering them.</p>
+<p>That takes most people 8 to 10 minutes and ends with a run report that carries their own numbers. A quarter of players need more than 12, so twenty leaves room for them and for one question to the class.</p></div>
+<div class="plan"><h3>An hour</h3>
+<p>Thirty minutes of play: all of stage 1, to Reviewer 2's decision. Whoever finishes early walks on into the Cloud.</p>
+<p>Then talk. The students have just made the mistakes the questions below are about, so they have something to say.</p></div>
+<div class="plan"><h3>A course</h3>
+<p>One stage a session, each started from its link. A student who missed a week starts with everyone else.</p>
+<p>For stage 5, split the class by project and have each half explain its stage to the other. End in the Long Gallery.</p></div>
+</div>
+
+<h2>What students can hand in</h2>
+<ul>
+<li><b>The run report</b>, after the third room of stage 1, and <b>the decision letter</b> from Reviewer 2 at the end of it. Each saves as a picture from the game. The printer in the stage 1 corridor keeps both.</li>
+<li><b>The methods section.</b> The notebook beside the game writes one from the settings the student chose. It is shown in the hall of every stage and on the map, with a button that copies it.</li>
+<li>The sheets carry the name on the student's badge. Everyone is Ari until they print a badge of their own at the printer in arrivals: press <b>L</b> for the map and walk to ARRIVALS.</li>
+</ul>
+
+<h2>Questions for afterwards</h2>
+<ul>
+<li><b>Stage 1.</b> Why does loading more cells into a lane raise the share of doublets? Why can a QC threshold from a tutorial not be reused on your data?</li>
+<li><b>Stage 2.</b> Two UMAPs of the same cells look different. What is the same in both, and what should you never read off either?</li>
+<li><b>Stage 3.</b> What is the evidence that a cluster is a cell type? When do you stop naming more finely?</li>
+<li><b>Stage 4.</b> How do you tell a batch effect from a real difference before you correct anything? What does too much correction cost?</li>
+<li><b>Stage 5.</b> Blood: why are patients tested, and not cells? Brain: the cells fit the order from either end, so how is the start chosen?</li>
+<li><b>The review.</b> Pick one objection from the floor. Which step of the analysis rules it out, and with what setting?</li>
+</ul>
+
+<h2>Good to know</h2>
+<ul>
+<li><b>What it needs.</b> A current browser. A keyboard is best: arrow keys walk, Space acts, Esc leaves a room, G shows the goal. A mouse or a touch screen does everything too, and a phone plays on its side. Sound is off until somebody turns it on.</li>
+<li><b>Progress</b> is kept in the browser, on that computer. A private window, or clearing the site's data, loses it. On a shared computer, "Restart game" in the page header wipes it for the next student.</li>
+<li><b>Stars.</b> Each station gives up to three. A first pass often earns one or two, and a station can be played again to better it.</li>
+<li><b>Code.</b> Beside each station a terminal shows the same step in the syntax of real tools, Scanpy and Seurat among them, with the student's own settings filled in.</li>
+<li><b>The cells are generated</b> in the browser, in small numbers, so that every setting answers at once. The project's <a href="https://github.com/NygenAnalytics/CyteSeeing#a-note-on-the-science">note on the science</a> says, stage by stage, where the game is simpler than real data and which real method each step stands for.</li>
+<li><b>Privacy.</b> No accounts and no cookies. The name on a badge never leaves the browser. The live site counts how the game is played without identifying anybody; the <a href="https://github.com/NygenAnalytics/CyteSeeing#play-statistics">README</a> lists what is counted. A copy you host yourself counts nothing.</li>
+<li><b>It is open source</b> (BSD 3-Clause), and it is a folder of static files. <a href="https://github.com/NygenAnalytics/CyteSeeing">Fork it</a> to host your own copy, reword a line, or build a stage. To ask for a tissue or a kind of project, use the request board in the game or open an issue.</li>
+</ul>
+
+<h2>Writing a link of your own</h2>
+<p>Add a project, a stage, or both to the game's address: <code>?project=blood&amp;stage=bureau</code>. The project is <code>blood</code> or <code>brain</code>. The stage is <code>core</code>, <code>cloud</code>, <code>bureau</code>, <code>laundry</code>, <code>weigh-house</code>, <code>yard</code> or <code>gallery</code>, or its number, 1 to 5. A link never wipes a student's progress: each project keeps its own, and the link only chooses which one is in hand.</p>
+
+<p class="foot"><a href="index.html">Play CyteSeeing</a> · <a href="https://github.com/NygenAnalytics/CyteSeeing">Source on GitHub</a> · Made by Nygen Analytics</p>
+</main>
+</body>
+</html>

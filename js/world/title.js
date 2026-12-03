@@ -29,20 +29,21 @@ const TAGS = [
 ];
 const COLS = 35, ROWS = 4, MX = 3, MY = 138, CW = 9, CH = 10;
 
-let rain = [], matrix = [], rnd = G.rng(11), t0 = 0;
+let rain = [], matrix = [], rnd = G.rng(11), t0 = 0, linked = null;
 
 function hash(i, k) { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }
 
 G.scenes.title = {
   enter() {
-    t0 = G.t; rain = []; matrix = [];
+    t0 = G.t; rain = []; matrix = []; linked = G.link.line();
     for (let i = 0; i < COLS * ROWS; i++) matrix.push({ v: rnd() < 0.16 ? 1 + Math.floor(rnd() * 3) : 0, flash: 0 });
     for (let i = 0; i < 26; i++) rain.push(newDrop(true));
     G.book.show({
       floor: 'Lab notebook', room: 'Day one',
       goals: [{ id: 'start', text: G.kt('Press Space, or click the screen, to start.', 'Tap the screen to start.') }],
       notes: [{ id: 'how', open: true, html: 'Walk the corridor, step into a room, and play the analysis step that lives there. Your choices follow you from room to room.' },
-              { id: 'who', open: true, html: 'Made for people who learn single-cell analysis by doing: students, clinicians, postdocs. No install, no data to download.' }],
+              { id: 'who', open: true, html: 'Made for people who learn single-cell analysis by doing: students, clinicians, postdocs. No install, no data to download.' },
+              { id: 'teach', open: true, html: 'Teaching a class? <a href="teach.html" target="_blank" rel="noopener">The teaching guide</a> has a link to every stage, and lesson plans for twenty minutes, an hour and a course.' }],
       term: null,
     });
   },
@@ -63,7 +64,8 @@ G.scenes.title = {
       G.sfx('ok');
       /* on an upright phone the game lies down along the long side of the screen as it starts (main.js) */
       if (G.turnAtStart) G.turnAtStart();
-      G.go('corridor', G.scenario() ? {} : { floor: 'bay' });
+      /* a link that names a project or a stage leads straight there (link.js) */
+      if (!G.link.follow()) G.go('corridor', G.scenario() ? {} : { floor: 'bay' });
     }
   },
   draw() {
@@ -96,7 +98,9 @@ G.scenes.title = {
     if (Math.floor(G.t * 2.5) % 2 === 0) T('>', 118, 86, C.amber, { f: 'smb' });
     T(label, 128, 86, C.white, { f: 'smb' });
     T(G.kt('SPACE OR CLICK', 'TAP TO START'), 128, 96, C.steel);
-    T(TAGS[Math.floor((G.t - t0) / 3.5) % TAGS.length], VW / 2, 114, C.mist, { a: 'center', sh: C.ink });
+    /* under it: where a link will lead, or else one of the taglines */
+    if (linked) T(linked, VW / 2, 114, C.amber, { a: 'center', sh: C.ink });
+    else T(TAGS[Math.floor((G.t - t0) / 3.5) % TAGS.length], VW / 2, 114, C.mist, { a: 'center', sh: C.ink });
 
     /* the count matrix */
     T('COUNT MATRIX: MOSTLY ZEROS', MX + 1, MY - 11, C.steel);

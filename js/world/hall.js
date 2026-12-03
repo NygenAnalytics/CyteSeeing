@@ -192,12 +192,14 @@ G.scenes.corridor = {
     else { hero.x = Math.max(30, hero.x); }
     cam = G.clamp(hero.x - 150, 0, W - VW);
     showBook();
-    if (a.toast) G.toast(a.toast, 4);
+    /* something to say at the top of the screen as the hall opens: one line, or a few that follow one another */
+    const tell = a.toast ? [].concat(a.toast) : [];
+    tell.forEach((t, i) => (i ? G.toast.after : G.toast)(t, 4));
     if (a.party) party = G.t;
     /* first time in this hall: the mentor has something to say */
     if (first && !first.walk && !auto) say(first.say, first.then);
     /* the stage is finished: say once, after the room's own toast, that the way on is open */
-    liftHint = stageDone(floorId) && nextStage() && !(G.state.told || {})[floorId] ? G.t + (a.toast ? 4.3 : 1) : 0;
+    liftHint = stageDone(floorId) && nextStage() && !(G.state.told || {})[floorId] ? G.t + (tell.length ? 4.3 * tell.length : 1) : 0;
     G.save();
   },
   update(dt) {

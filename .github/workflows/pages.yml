@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "teach.html"
       - "preview.png"
       - "js/**"
       - "licenses/**"
@@ -27,12 +28,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The game has no build step: the site is the page, its scripts, the licence texts, and the
-      # picture shown when a link to the game is shared.
+      # The game has no build step: the site is the page, its scripts, the teaching guide, the licence
+      # texts, and the picture shown when a link to the game is shared.
       - name: Collect the site
         run: |
           mkdir _site
-          cp -r index.html preview.png js licenses LICENSE _site/
+          cp -r index.html teach.html preview.png js licenses LICENSE _site/
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v4
