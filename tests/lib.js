@@ -27,7 +27,21 @@ module.exports = async function open(indexPath, outDir, opts, before) {
   h.talk = async (label, shots) => { let n = 0; for (let i = 0; i < 60 && await h.talking(); i++) { const before = last; await h.note(label); if (shots && last !== before) await h.shot(label.replace(/ /g, '_') + '_' + (n++)); await h.key('Space'); await h.wait(140); } await h.wait(400); };
   h.until = async (room, want, label, shots) => { let n = 0; for (let i = 0; i < 80 && await h.ph(room) !== want; i++) { const before = last; if (await h.talking()) { await h.note(label || room); if (shots && last !== before) await h.shot((label || room).replace(/ /g, '_') + '_' + (n++)); } await h.key('Space'); await h.wait(140); } await h.wait(400); return h.ph(room); };
   h.dbg = (fn, arg) => p.evaluate(([f, a]) => __game.scenes.corridor.dbg[f](a), [fn, arg]);
-  h.settle = async label => { for (let i = 0; i < 40 && await h.dbg('busy'); i++) { if (label) await h.note(label); await h.key('Space'); await h.wait(90); } };
+  /* a sheet from the stage 1 printer (the run report, the decision letter) is up, or on its way up: it is noted and put down with Esc */
+  h.sheets = [];
+  h.sheet = async () => {
+    for (let i = 0; i < 50 && await h.scene() !== 'papers'; i++) await h.wait(100);
+    await h.wait(400); h.sheets.push(await h.ph('papers')); await h.key('Escape');
+    for (let i = 0; i < 50 && await h.scene() !== 'corridor'; i++) await h.wait(100);
+    await h.wait(500);
+  };
+  h.settle = async label => {
+    for (let round = 0; round < 3; round++) {
+      for (let i = 0; i < 40 && await h.dbg('busy'); i++) { if (label) await h.note(label); await h.key('Space'); await h.wait(90); }
+      if (!(await p.evaluate(() => __game.going() === 'papers' || __game.scene() === 'papers'))) break;
+      await h.sheet();
+    }
+  };
   h.at = async x => { await h.settle(); await h.dbg('at', x); await h.wait(300); };
   h.door = async (x, name) => { await h.at(x); await h.key('Space'); await h.wait(1000); const s = await h.scene(); if (s !== name) console.log('DOOR FAIL', name, 'got', s); return s === name; };
   /* go to another stage of the project the way the map would: the student does whatever the earlier stages should have made */

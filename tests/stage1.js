@@ -20,6 +20,8 @@ const open = require('./lib.js');
   const ans = [0, 2, 1, 1, 0];
   for (let i = 0; i < 5; i++) { await wait(450); await key('ArrowDown', i === 2 ? 0 : ans[i]); await key('Space'); await wait(300); if (i === 2) await shot('r_wrong'); for (let k = 0; k < 10 && await ph('review') === 'reply'; k++) { await h.note('review reply ' + (i + 1)); await key('Space'); await wait(150); } }
   console.log('review', await ph('review')); await wait(600); await shot('r_verdict'); await h.note('review verdict'); await key('Space', 2); await wait(1500); await settle(); await wait(200); await shot('a_end');
+  /* the printer made two sheets on the way: the run report after the QC gate, and the decision letter */
+  console.log('sheets', h.sheets.join(','), '| kept', JSON.stringify(await p.evaluate(() => __game.state.papers)));
   console.log(JSON.stringify(await p.evaluate(() => ({ scene: __game.scene(), stars: __game.totalStars() + '/' + __game.maxStars(), rooms: Object.keys(__game.state.rooms).slice(0, 6).map(k => k + ':' + __game.state.rooms[k].stars).join(' ') }))));
   await h.done(outDir + '/said_ground.txt');
 })();

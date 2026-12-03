@@ -113,6 +113,10 @@ const LINES = {
   intro: [
     () => 'MIKA: You must be ' + G.you() + '. I am Mika. Your sample is dissociated and waiting. Bay 1-1 is free, so go and load the chip.',
   ],
+  /* the first three rooms are done, and done by the player: a dataset is in hand */
+  report: [
+    () => 'MIKA: (on the intercom) ' + G.fmt(G.state.qc.kept) + ' healthy cells. That is a dataset, ' + G.you() + ', and you made it. Your run report is printing.',
+  ],
   /* what Mika says depends on how many rooms are done, the review included */
   mika: [
     ['MIKA: I run the core facility. The coffee is bad and the freezers are full.',
@@ -139,7 +143,7 @@ const GOALS = [['droplets', '1-1 Droplet bay: load the chip'], ['cliff', '1-2 Th
   ['soup', '1-4 Soup kitchen: remove stray RNA'], ['doublet', '1-5 Doublet hunt: find the doublets'], ['review', 'Face Reviewer 2']];
 const NOTES = [
   { id: 'walk', open: true, html: 'Arrow keys walk. Space talks, reads, pokes and opens doors. Most things answer back, and some have more than one thing to say.' },
-  { id: 'plan', open: true, html: 'The rooms open in order, because the analysis has an order. Finish them and the next stage of the project opens.' },
+  { id: 'plan', open: true, html: 'The rooms open in order, because the analysis has an order. After the third the printer makes your run report: a dataset is in hand, your work is kept, and it is a fair place to stop for the day.' },
   { id: 'jump', open: true, html: 'In a hurry? Press <b>L</b>, or tap MAP, to step out to the map from anywhere. If you have no data for a stage or a room, Tomo will make some. No stars for work you did not do.' },
 ];
 
@@ -147,9 +151,36 @@ const NOTES = [
 /* Reviewer 2's door is a thing to knock on, like any other, until every room is done. After that
    it is the way in to the review. */
 const reviewOpen = () => G.STAGES.make.rooms.every(k => G.state.rooms[k].done);
-function use(it) {
+function use(it, api) {
   if (it.id === 'rev2' && reviewOpen()) { G.sfx('door'); G.go('review', {}); return true; }
+  /* the printer has the player's papers in its tray once there are any, and is still a printer */
+  if (it.id === 'printer' && papers().length) {
+    const n = papers().length;
+    api.ask(n > 1 ? 'PRINTER: Two sheets in the tray, and both are yours. The run report and the decision letter.' : 'PRINTER: One sheet in the tray, and it is yours. The run report.',
+      ['POKE THE PRINTER', n > 1 ? 'READ THEM' : 'READ IT'], k => { if (k === 1) { G.sfx('door'); G.go('papers', { back: { from: 'printer' } }); } else api.poke(it); }, 1);
+    return true;
+  }
   return false;
+}
+
+/* ---------- the papers ---------- */
+/* Two sheets come out of this stage, and each can be taken away as a picture (papers.js). The run report is made when
+   the first three rooms are the player's own work: a dataset is in hand, and that is the end of the first chapter.
+   The decision letter is what Reviewer 2 made of the whole stage. */
+const VERDICTS = [
+  { title: 'REJECT AND RESUBMIT', stamp: '', line: 'REVIEWER 2: Reject. Walk the corridor again, and come back with reasons.' },
+  { title: 'MAJOR REVISIONS', stamp: 'MAJOR', line: 'REVIEWER 2: Major revisions. See my eleven pages of comments. And the eleven papers to cite.' },
+  { title: 'MINOR REVISIONS', stamp: 'MINOR', line: 'REVIEWER 2: Minor revisions. From me, that is a love letter.' },
+  { title: 'ACCEPT AS IS', stamp: 'ACCEPTED', line: 'REVIEWER 2: Accept. I have never typed that word before. I feel unwell.' },
+];
+const verdict = stars => Object.assign({ stars }, VERDICTS[stars] || VERDICTS[0]);
+const own = k => { const r = G.state.rooms[k]; return r.done && !r.by; };
+const CHAPTER = ['droplets', 'cliff', 'qc'];
+function papers() {
+  const out = [];
+  if (CHAPTER.every(own)) out.push('report');
+  if (G.state.rooms.review.done && G.state.rooms.review.stars) out.push('letter');
+  return out;
 }
 
 /* the third time the player says hello to the postdoc, a coffee is left on the bench, and it stays there */
@@ -158,7 +189,19 @@ function line(id, n) {
   return null;
 }
 /* the first time in, the player walks in by the front door and Mika has something to say */
-const arrive = () => (G.state.met ? null : { walk: 128, say: LINES.intro, then: () => { G.state.met = true; G.save(); } });
+function arrive(from) {
+  const s = G.state;
+  if (!s.met) return { walk: 128, say: LINES.intro, then: () => { s.met = true; G.save(); } };
+  /* back from the QC gate with all three of the first rooms the player's own work: the report is printed, once */
+  if (from && from.id === 'qc' && CHAPTER.every(own) && !(s.papers && s.papers.report)) {
+    return { say: LINES.report, then: () => {
+      s.papers = Object.assign({}, s.papers, { report: true }); G.save();
+      if (G.track) G.track('chapter_finished', { stage: 'make', chapter: 1 });
+      G.go('papers', { kind: 'report', first: true, back: { from: 'qc', toast: 'REPORT FILED. THE PRINTER KEEPS A COPY.' } });
+    } };
+  }
+  return null;
+}
 
 /* ---------- the cleaning robot ---------- */
 /* it keeps cleaning whatever else is going on, and turns round when it meets the player */
@@ -320,6 +363,8 @@ function draw(it, x, o) {
       R(x - 14, 100, 28, 14, '#dfe6f3'); R(x - 14, 100, 28, 3, '#aab6cf'); R(x - 10, 106, 20, 2, C.ink);
       R(x - 8, 94, 16, 6, C.paper);
       if (since('printer') < 6) R(x - 8, 108, 16, out, C.paper);
+      /* the player's papers wait in the tray */
+      else if (papers().length) { R(x - 7, 108, 14, 5, C.paper); R(x - 5, 110, 10, 1, '#9aa3b8'); if (papers().length > 1) R(x - 5, 112, 6, 1, C.coral); }
       R(x + 9, 103, 2, 2, Math.floor(t * 4) % 2 ? C.coral : '#5c2826');
       return true;
     }
@@ -395,7 +440,7 @@ function fore(cx, o) {
 }
 
 G.kits = G.kits || {};
-G.kits.make = { ITEMS, LINES, W, GOALS, NOTES, draw, room, fore, line, use, tick, arrive,
+G.kits.make = { ITEMS, LINES, W, GOALS, NOTES, draw, room, fore, line, use, tick, arrive, verdict, papers,
   /* the player comes in from the map by the front door, not by the way out at the far end */
   entry: 30,
   /* Reviewer 2's door says so when it is open, and it shows on the strip map */

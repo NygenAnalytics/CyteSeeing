@@ -56,11 +56,8 @@ function next() {
 }
 function finish() {
   const stars = hearts <= 0 ? 0 : right === 5 ? 3 : right === 4 ? 2 : 1;
-  verdict = { stars, title: stars === 3 ? 'ACCEPT AS IS' : stars === 2 ? 'MINOR REVISIONS' : stars === 1 ? 'MAJOR REVISIONS' : 'REJECT AND RESUBMIT',
-    line: stars === 3 ? 'REVIEWER 2: Accept. I have never typed that word before. I feel unwell.'
-      : stars === 2 ? 'REVIEWER 2: Minor revisions. From me, that is a love letter.'
-      : stars === 1 ? 'REVIEWER 2: Major revisions. See my eleven pages of comments. And the eleven papers to cite.'
-      : 'REVIEWER 2: Reject. Walk the corridor again, and come back with reasons.' };
+  /* the words of each decision are the stage's (hall.js): the decision letter prints the same ones */
+  verdict = G.kits.make.verdict(stars);
   phase = 'verdict'; rsel = stars ? 1 : 0;
   G.state.tries.review++;
   G.book.goal('three', right >= 3 && hearts > 0); G.book.goal('five', right === 5);
@@ -71,7 +68,9 @@ function restart() { qi = 0; sel = 0; pick = -1; right = 0; hearts = 3; phase = 
 function leave() {
   const s = G.state;
   if (verdict && verdict.stars) { s.rooms.review = { done: true, stars: Math.max(s.rooms.review.stars, verdict.stars) }; G.save(); }
-  G.go('corridor', { from: 'rev2', toast: verdict && verdict.stars ? 'CORE FACILITY COMPLETE: ' + verdict.title : null, party: !!(verdict && verdict.stars) });
+  const back = { from: 'rev2', toast: verdict && verdict.stars ? 'CORE FACILITY COMPLETE: ' + verdict.title : null, party: !!(verdict && verdict.stars) };
+  /* a decision in hand comes as a letter, and the letter can be taken away */
+  if (verdict && verdict.stars) G.go('papers', { kind: 'letter', first: true, stars: verdict.stars, back }); else G.go('corridor', back);
 }
 
 G.scenes.review = {

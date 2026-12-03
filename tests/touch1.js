@@ -23,6 +23,17 @@ const { chromium, devices } = require('playwright');
     const dbg = (fn, arg) => p.evaluate(([f, a]) => __game.scenes.corridor.dbg[f](a), [fn, arg]);
     const tapUntil = async (room, want, vx = 160, vy = 90) => { for (let i = 0; i < 50 && await ph(room) !== want; i++) await tap(vx, vy); await wait(350); if (await p.evaluate(() => __game.card.open)) { await tap(160, 90); await wait(150); } return ph(room); };
     const settle = async () => { for (let i = 0; i < 40 && await dbg('busy'); i++) await tap(160, 150); };
+    /* a sheet from the printer: wait for it, and put it down with a tap on CARRY ON */
+    const sheet = async label => {
+      for (let i = 0; i < 40 && await p.evaluate(() => !!__game.narrating); i++) await raw(160, 100);
+      for (let i = 0; i < 40 && await scene() !== 'papers'; i++) await wait(150);
+      await wait(700); const bs = await p.evaluate(() => __game.scene() === 'papers' ? __game.scenes.papers.dbg.buttons() : []), go = bs.find(q => q.id === 'go');
+      console.log(name, label, await scene() === 'papers' ? await ph('papers') : 'NO SHEET', '| buttons', bs.map(q => q.label).join(', '), '| picture ready', await p.evaluate(() => __game.scene() === 'papers' && __game.scenes.papers.dbg.ready()));
+      await p.screenshot({ path: `${outDir}/t_${name}_${label}.png` });
+      if (go) await raw(go.at[0], go.at[1]);
+      for (let i = 0; i < 40 && await scene() !== 'corridor'; i++) await wait(150);
+      await wait(600);
+    };
     const door = async (x, name) => { await dbg('clear'); await dbg('at', x - 60); await wait(300); const cam = await dbg('cam'); await tap(x - cam, 100); for (let i = 0; i < 30 && await scene() !== name; i++) await wait(150); const s = await scene(); if (s !== name) console.log(name, 'DOOR FAIL got', s); return s === name; };
     const info = await p.evaluate(() => ({ vw: innerWidth, vh: innerHeight, dpr: devicePixelRatio, canvas: __game.cv.width, css: __game.cv.style.width, touch: __game.touch,
       pad: getComputedStyle(document.querySelector('.pad')).display, side: getComputedStyle(document.querySelector('.side')).display, overflow: document.documentElement.scrollWidth - innerWidth }));
@@ -52,6 +63,8 @@ const { chromium, devices } = require('playwright');
     // 1-3
     await door(820, 'qc'); await tapUntil('qc', 'set'); await tap(149, 167); await wait(200); await tap(285, 148); await wait(600);
     console.log(name, '1-3', await ph('qc')); await p.screenshot({ path: `${outDir}/t_${name}_qc.png` }); await tap(243, 166); await wait(1300);
+    /* the first three rooms are done: Mika says so, and the run report comes up */
+    await sheet('report');
     // 1-4
     await door(1024, 'soup'); await tapUntil('soup', 'set'); await tap(177, 42); await wait(200); await tap(89, 169); await wait(200);
     await p.screenshot({ path: `${outDir}/t_${name}_soup.png` }); await tap(285, 148); await wait(600);
@@ -65,7 +78,9 @@ const { chromium, devices } = require('playwright');
     const ans = [0, 2, 1, 1, 0];
     for (let i = 0; i < 5; i++) { await wait(500); await tap(160, 118 + ans[i] * 19 + 7); await wait(300); for (let k = 0; k < 6 && await ph('review') === 'reply'; k++) await tap(160, 40); }
     console.log(name, 'review', await ph('review')); await wait(400); await p.screenshot({ path: `${outDir}/t_${name}_verdict.png` });
-    await tap(238, 119); await wait(1500);
+    await tap(238, 119); await wait(600);
+    /* the decision comes as a letter */
+    await sheet('letter'); await settle();
     // leave a room with a tap on LEAVE
     await door(292, 'droplets'); await wait(400); await tap(300, 5); await wait(900); console.log(name, 'tap LEAVE ->', await scene());
     await p.screenshot({ path: `${outDir}/t_${name}_end.png`, fullPage: name === 'portrait' });

@@ -10,14 +10,14 @@
 (function () {
 'use strict';
 const C = G.C;
-G.VERSION = '17';
+G.VERSION = '18';
 G.STAGES = {
   /* not a stage of any project: the hall where a project is chosen */
   bay: { n: 0, name: 'ARRIVALS', mentor: 'VERA', rooms: [], makes: [], hall: [], scenes: {} },
   make: { n: 1, name: 'CORE FACILITY', what: 'DROPLETS TO QC', mentor: 'MIKA', col: C.cyan,
     rooms: ['droplets', 'cliff', 'qc', 'soup', 'doublet'], extra: ['review'], makes: ['droplets', 'cliff', 'qc', 'soup', 'doublet'],
     hall: ['stages/make/hall.js'],
-    scenes: { droplets: 'stages/make/droplets.js', cliff: 'stages/make/cliff.js', qc: 'stages/make/qc.js', soup: 'stages/make/soup.js', doublet: 'stages/make/doublets.js', review: 'stages/make/review.js' } },
+    scenes: { droplets: 'stages/make/droplets.js', cliff: 'stages/make/cliff.js', qc: 'stages/make/qc.js', soup: 'stages/make/soup.js', doublet: 'stages/make/doublets.js', review: 'stages/make/review.js', papers: 'stages/make/papers.js' } },
   map: { n: 2, name: 'THE CLOUD', what: 'PCA, NEIGHBOURS, UMAP', mentor: 'NOOR', col: C.lilac,
     rooms: ['norm', 'hvg', 'pca', 'knn', 'umap', 'club'], makes: ['norm', 'hvg', 'pca', 'knn', 'umap'],
     hall: ['data/maths.js', 'data/cloud.js', 'stages/map/hall.js'],

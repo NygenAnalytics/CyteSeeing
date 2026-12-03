@@ -136,6 +136,8 @@ const API = {
      null where there is none to show. after() runs when the player puts it away. True if a sheet went up */
   sheet: (make, after) => { const q = make(() => { ask = null; if (after) after(); }); if (q) ask = q; return !!q; },
   refresh: () => showBook(),
+  /* the thing does what it does when nothing else is going on: it is poked, and says its next line */
+  poke: it => poke(it),
 };
 /* and what it may ask while it draws */
 const LOOK = { locked: isLocked, since, pokes, near: () => near };
@@ -156,6 +158,10 @@ function interact(it) {
   /* the mentor says where things stand: one set of lines for each step done */
   if (it.kind === 'npc') { say(LINES[it.id][stepsDone()]); return; }
   if (it.kind === 'lift') { leave(); return; }
+  poke(it);
+}
+/* a thing in the hall is poked: it moves, and it says the next of its lines */
+function poke(it) {
   const n = pokes[it.id] = (pokes[it.id] || 0) + 1;
   fx[it.id] = G.t;
   G.sfx(it.sfx || 'blip');

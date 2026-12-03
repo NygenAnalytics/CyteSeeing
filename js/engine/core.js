@@ -68,6 +68,7 @@ function fresh() {
     qc: null,        // what you filtered in 1-3
     soup: null,      // what you corrected in 1-4
     dbl: null,       // what you removed in 1-5
+    papers: null,    // the sheets the stage 1 printer has made: { report: true }
     tries: { droplets: 0, cliff: 0, qc: 0, soup: 0, doublet: 0, review: 0, norm: 0, hvg: 0, pca: 0, knn: 0, umap: 0, club: 0, cut: 0, lineup: 0, name: 0, oracle: 0, chief: 0, sort: 0, wash: 0, lost: 0, counter: 0, scales: 0, formula: 0, stairs: 0, census: 0, readout: 0, turntable: 0, track: 0, timetable: 0, clock: 0, board: 0, close: 0 },
     notes: {},       // field notes unlocked so far
     eggs: {}, met: false, sound: false,
@@ -339,6 +340,8 @@ function ptrPos(e) {
   ptr.x = (e.clientX - r.left) * VW / r.width;
   ptr.y = (e.clientY - r.top) * VH / r.height;
 }
+/* where on the screen a tap or a click fell, for a scene that has to hear it where it happens (a share sheet opens for nothing else) */
+G.pos = e => { ptrPos(e); return [ptr.x, ptr.y]; };
 cv.addEventListener('pointerdown', e => {
   ptrPos(e); ptr.down = true; ptr.pressed = true; ptr.lift = false;
   if (e.pointerType === 'touch') G.touch = true;
@@ -659,6 +662,8 @@ function drawCard() {
 /* ================= scenes and the loop ================= */
 let cur = null, curName = '', next = null, fade = 1, fadeDir = -1;
 G.scene = () => curName;
+/* the scene that is on its way in, if one is */
+G.going = () => (next ? next.name : null);
 G.go = function (name, args) {
   if (next) return;
   next = { name, args, ready: true }; fadeDir = 1;
