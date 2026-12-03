@@ -3,10 +3,12 @@
 'use strict';
 const cv = G.cv, stage = document.getElementById('stage');
 
-/* On an upright phone the screen is a strip a third of the way down the page. G.turn(true) lays the game along the
-   long side of the phone instead, at about twice the size, with a thumb pad at each end: the player turns the phone,
-   and the page does not have to. It lasts while the phone stays upright; held sideways, the page lays itself out that
-   way, as it always did. The choice is kept in the profile. */
+/* On an upright phone the screen is a strip near the top of the page, a fifth of the screen. G.turn(true) lays the
+   game along the long side of the phone instead, at nearly three times the size, with a thumb pad at each end: the
+   player turns the phone, and the page does not have to. It lasts while the phone stays upright; held sideways, the
+   page lays itself out that way, as it always did. The choice is kept in the profile: true, false, or not there at
+   all for a player who has never chosen. START turns the game for that player (G.turnAtStart), because most of those
+   who met the game upright left within seconds; the Upright button puts it back, and that is a choice too. */
 let turned = false;
 const root = document.documentElement;
 function fit() {
@@ -48,14 +50,41 @@ function fit() {
     stage.classList.toggle('no-side', spare < 44); root.style.setProperty('--side', Math.max(44, Math.min(64, spare)) + 'px');
   } else stage.classList.toggle('no-side', sideways && (lay - (css + edge)) / 2 < 76);
 }
-G.turn = function (on) {
+const cue = document.getElementById('turn-cue');
+let cueT = 0;
+const uncue = () => { clearTimeout(cueT); cue.hidden = true; };
+/* by: 'player' for the two buttons, 'start' when START did it */
+G.turn = function (on, by) {
   G.profile.turned = !!on; G.save();
-  if (G.track) G.track('screen_turned', { on: !!on });
+  if (G.track) G.track('screen_turned', { on: !!on, by: by || 'player' });
+  uncue();
   fit(); window.scrollTo(0, 0); cv.focus({ preventScroll: true });
+};
+/* Called as the game starts. Only a phone, only upright, and only for a player who has never chosen. A page that
+   wants the game left upright says window.CYTESEEING_UPRIGHT = true before the scripts (the touch tests do). The cue
+   stands upright on the page for a few seconds, for the player who has not turned the phone yet. */
+G.turnAtStart = function () {
+  const phone = window.matchMedia('(hover: none), (pointer: coarse)').matches && window.innerHeight > window.innerWidth && window.innerWidth <= 520;
+  if (!phone || document.fullscreenElement || window.CYTESEEING_UPRIGHT || G.profile.turned !== undefined) return false;
+  G.turn(true, 'start');
+  if (!turned) return false;
+  cue.hidden = false; cueT = setTimeout(uncue, 3200);
+  return true;
 };
 document.getElementById('btn-turn').addEventListener('click', () => G.turn(true));
 document.getElementById('btn-unturn').addEventListener('click', () => G.turn(false));
-window.addEventListener('resize', fit);
+window.addEventListener('resize', () => { fit(); if (!turned) uncue(); });
+
+/* On an upright phone the buttons of the header go under the game, so that the game is the first thing on the screen.
+   They are the same buttons, moved: on anything wider they stand in the header, as they always did. */
+const tools = document.querySelector('.tools'), bar = document.querySelector('.bar');
+const narrow = window.matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 520px)');
+function shelve() {
+  if (narrow.matches) { if (tools.parentElement !== stage.parentElement) stage.insertAdjacentElement('afterend', tools); }
+  else if (tools.parentElement !== bar) bar.appendChild(tools);
+}
+if (narrow.addEventListener) narrow.addEventListener('change', shelve); else if (narrow.addListener) narrow.addListener(shelve);
+shelve();
 document.addEventListener('fullscreenchange', fit);
 fit();
 

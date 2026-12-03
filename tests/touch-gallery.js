@@ -8,6 +8,8 @@ const { chromium, devices } = require('playwright'), done = require('./done.js')
   const errs = [];
   const run = async (name, dev, slip) => {
     const ctx = await b.newContext({ ...dev });
+    /* played upright, as a player who has chosen to: START does not lay the game on its side (tests/turn.js plays it that way) */
+    await ctx.addInitScript(() => { window.CYTESEEING_UPRIGHT = true; });
     await done.init(ctx, project);
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(name + ' PAGEERROR ' + e.message));

@@ -51,7 +51,13 @@ const QUICK = [
   T('turn', 'turn.js', { limit: 200, not: [/turned false \| screen \d+ x \d+ \(/, /label up false/, /inside the window false/, /page scrolls true/],
     want: [/iphone turned true \| screen 533 x 300 .* pads at both ends, 48 px across \| pads inside the window true/, /pixel turned true \| screen 610 x 343 .* pads at both ends, 64 px across/,
       /iphone a tap on TAKE THIS PROJECT: response \| scene campus/, /pixel pad, right arrow: on the map from plot 1 to 2/,
-      /iphone phone turned for real: turned false screen 533 x 300 \| upright again: turned true screen 533 x 300/, /pixel UPRIGHT: turned false \| screen 366 x 206 \| kept in the profile false \| events true,false/] }),
+      /iphone phone turned for real: turned false screen 533 x 300 \| upright again: turned true screen 533 x 300/, /pixel UPRIGHT: turned false \| screen 366 x 206 \| kept in the profile false \| events true,false/,
+      /iphone a new player: screen starts \d\d px down the page \| header buttons under the game true \| page no wider than the window true \| has chosen nothing/,
+      /iphone START: turned true \| screen 533 x 300 \| inside the window true \| cue up and inside the window true \| counted true by start \| kept true/,
+      /small START: turned true \| screen \d+ x \d+ \| inside the window true \| cue up and inside the window true/, /iphone four seconds on: cue up false \| Vera speaking true/, /iphone a tap: Vera heard out 1/,
+      /iphone UPRIGHT: turned false \| kept false/, /iphone START after choosing upright: turned false/,
+      /tablet: START turned it false \| scene corridor \| has chosen nothing \| header buttons in the header true/, /phone held sideways: START turned it false/, /desktop: START turned it false .* header buttons in the header true/,
+      /asked to stay upright: START turned it false \| scene corridor \| has chosen nothing \| header buttons in the header false/, /after Restart game: still never chose true \| START turned it true/] }),
   /* and a save of version 8, with five stages done and nothing in it about the ending */
 ].concat(both('oldsave-v8', 'oldsave.js', { args: ['v8'], want: [/loaded \{"rooms":32,"close":\{"done":false,"stars":0\},"tries":0,"review":null,"finished":\{\},"stars":"50\/81"/, /soon:\S+( \S+)* stage:gallery$/m,
   /gallery frames 26 complete true/, /settled 1 lectern: VERA: The floor comes first\. 1 of the 5/, /saved \{"droplets":\{"done":true,"stars":2\},"hvg":\{"done":true,"stars":0,"by":"student"\},"close":\{"done":false,"stars":0\}/] }));

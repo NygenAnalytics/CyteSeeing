@@ -113,6 +113,8 @@ const INDEX = path.resolve(__dirname, '..', 'index.html'), NAME = 'ZQXJWV';
   // ---------- 2: the sheet by taps, on a phone, from the slip in arrivals ----------
   {
     const ctx = await b.newContext(devices['iPhone 13']), p = await ctx.newPage(), t = tools(p);
+    /* played upright, as a player who has chosen to: START does not lay the game on its side (tests/turn.js plays it that way) */
+    await ctx.addInitScript(() => { window.CYTESEEING_UPRIGHT = true; });
     watch(p);
     await ctx.addInitScript(() => { if (!localStorage.getItem('cyteseeing-profile-v1')) localStorage.setItem('cyteseeing-profile-v1', JSON.stringify({ name: 'ARI', scenario: 'cortex', sound: false, metVera: true })); });
     await p.goto('file://' + INDEX + '?debug'); await t.wait(1500);

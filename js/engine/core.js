@@ -134,7 +134,7 @@ G.scenario = () => (G.profile.scenario && G.SCENARIOS ? G.SCENARIOS[G.profile.sc
 /* the stages of the current project that exist for its cells, in order */
 G.route = () => { const sc = G.scenario(); return sc ? sc.route.filter(G.playable) : []; };
 G.resetSave = function () {
-  const snd = G.profile.sound, turned = !!G.profile.turned;
+  const snd = G.profile.sound, turned = G.profile.turned;
   try { Object.keys(G.SCENARIOS || {}).forEach(id => localStorage.removeItem(slotKey(id))); localStorage.removeItem(PROFILE_KEY); } catch (e) {}
   G.profile = { name: '', scenario: null, sound: snd, finished: {}, asked: {}, turned };
   G.setScenario(null);

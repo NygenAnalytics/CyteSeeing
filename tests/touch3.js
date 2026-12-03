@@ -6,6 +6,8 @@ const { chromium, devices } = require('playwright');
   const errs = [];
   const run = async (name, dev) => {
     const ctx = await b.newContext({ ...dev });
+    /* played upright, as a player who has chosen to: START does not lay the game on its side (tests/turn.js plays it that way) */
+    await ctx.addInitScript(() => { window.CYTESEEING_UPRIGHT = true; });
     /* a player who has signed in and taken a project, so the title leads straight into the first hall */
     await ctx.addInitScript(sc => { if (!localStorage.getItem('cyteseeing-profile-v1')) localStorage.setItem('cyteseeing-profile-v1', JSON.stringify({ name: 'ARI', scenario: sc, sound: false, metVera: true })); }, process.env.SCEN || 'response');
     const p = await ctx.newPage();

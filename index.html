@@ -136,6 +136,19 @@ html.turned .side .act { height: 64px; }
 html.turned .stage.no-side { grid-template-columns: minmax(0, 1fr); }
 html.turned .stage.no-side .side { display: none; }
 html.turned .unturn { display: block; position: absolute; top: 6px; left: 6px; z-index: 1; }
+/* The first time START lays the game on its side, a few seconds of saying so. It stands upright on the page, for the
+   player who has not turned the phone yet, and a tap goes through it. */
+.turncue {
+  position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 20px;
+  background: rgba(7, 11, 22, .93); border: 2px solid var(--cyan); border-radius: 6px;
+  color: var(--cyan); font-family: var(--display); font-size: 13px; letter-spacing: .1em; white-space: nowrap;
+}
+.turncue i { display: block; width: 26px; height: 46px; border: 3px solid var(--cyan); border-radius: 5px; animation: turnphone 1.5s ease-in-out infinite; }
+@keyframes turnphone { 0%, 15% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .turncue i { animation: none; transform: rotate(-90deg); } }
+/* the header's buttons, where main.js puts them on an upright phone: under the game */
+.layout > .tools { justify-content: center; }
 
 .book { display: grid; gap: 14px; min-width: 0; max-width: 560px; }
 .book.code-first #card-term { order: -1; }
@@ -275,6 +288,9 @@ span.p { display: inline-block; height: auto; }
     </aside>
   </div>
 </div>
+
+<!-- said for a few seconds when START lays the game on its side on a phone. It is outside the stage, which is turned, so that it stands upright -->
+<div class="turncue" id="turn-cue" hidden aria-hidden="true"><i></i>TURN YOUR PHONE</div>
 
 <!-- the engine and the world. Stages, their maths and the cell systems are fetched when the player gets to them (js/engine/loader.js) -->
 <script src="js/engine/fonts.js"></script>
